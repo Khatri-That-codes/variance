@@ -1,0 +1,86 @@
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #f6f8fb;
+}
+
+.sidebar {
+    -fx-background-color: #17283f;
+}
+
+.brand {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 8px 22px 8px;
+}
+
+.navigation-button {
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-text-fill: #d4dcea;
+    -fx-padding: 11px 12px;
+    -fx-background-radius: 6px;
+}
+
+.navigation-button:hover,
+.navigation-button.selected {
+    -fx-background-color: #294263;
+    -fx-text-fill: white;
+}
+
+.page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #17283f;
+}
+
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #17283f;
+}
+
+.secondary-text,
+.summary-title {
+    -fx-text-fill: #627087;
+}
+
+.manage-section {
+    -fx-background-color: white;
+    -fx-padding: 18px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e4e9f0;
+    -fx-border-radius: 8px;
+}
+
+.item-name {
+    -fx-font-size: 15px;
+}
+
+.summary-card {
+    -fx-background-color: white;
+    -fx-padding: 14px 18px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e4e9f0;
+    -fx-border-radius: 8px;
+    -fx-min-width: 185px;
+}
+
+.summary-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #17283f;
+}
+
+.primary-button {
+    -fx-background-color: #176b57;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+    -fx-background-radius: 6px;
+}
+
+.primary-button:hover {
+    -fx-background-color: #125642;
+}
