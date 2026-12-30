@@ -8,31 +8,50 @@ import java.time.LocalDate;
  */
 public class VarianceRecord {
 
-    private final String branchId;
-    private final String itemId;
-    private final LocalDate date;
-    private final BigDecimal amount;
+    private String branchId;
+    private String itemId;
+    private LocalDate date;
+    private BigDecimal amount;
+
+    public VarianceRecord() {
+    }
 
     public VarianceRecord(String branchId, String itemId, LocalDate date, BigDecimal amount) {
-        this.branchId = branchId;
-        this.itemId = itemId;
-        this.date = date;
-        this.amount = amount;
+        setBranchId(branchId);
+        setItemId(itemId);
+        setDate(date);
+        setAmount(amount);
     }
 
     public String getBranchId() {
         return branchId;
     }
 
+    public void setBranchId(String branchId) {
+        this.branchId = java.util.Objects.requireNonNull(branchId, "branchId");
+    }
+
     public String getItemId() {
         return itemId;
+    }
+
+    public void setItemId(String itemId) {
+        this.itemId = java.util.Objects.requireNonNull(itemId, "itemId");
     }
 
     public LocalDate getDate() {
         return date;
     }
 
+    public void setDate(LocalDate date) {
+        this.date = java.util.Objects.requireNonNull(date, "date");
+    }
+
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    public void setAmount(BigDecimal amount) {
+        this.amount = java.util.Objects.requireNonNull(amount, "amount");
     }
 }

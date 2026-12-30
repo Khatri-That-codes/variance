@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * A service for managing variance records and calculating totals.
@@ -20,6 +20,10 @@ public class VarianceService {
         this.records = new ArrayList<>();
     }
 
+    public VarianceService(List<VarianceRecord> records) {
+        this.records = Objects.requireNonNull(records, "records");
+    }
+
     /**
      * Sets or updates an entry for a specific branch, item, and date.
      *
@@ -29,12 +33,26 @@ public class VarianceService {
      * @param amount The numerical amount (positive or negative).
      */
     public void setEntry(String branchId, String itemId, LocalDate date, BigDecimal amount) {
-        // Remove existing record if it exists
+        Objects.requireNonNull(branchId, "branchId");
+        Objects.requireNonNull(itemId, "itemId");
+        Objects.requireNonNull(date, "date");
+        Objects.requireNonNull(amount, "amount");
         records.removeIf(record -> record.getBranchId().equals(branchId)
                 && record.getItemId().equals(itemId)
                 && record.getDate().equals(date));
-        // Add new record
         records.add(new VarianceRecord(branchId, itemId, date, amount));
+    }
+
+    public void removeEntriesForBranch(String branchId) {
+        records.removeIf(record -> record.getBranchId().equals(branchId));
+    }
+
+    public void removeEntriesForItem(String itemId) {
+        records.removeIf(record -> record.getItemId().equals(itemId));
+    }
+
+    public List<VarianceRecord> getRecords() {
+        return List.copyOf(records);
     }
 
     /**
@@ -106,6 +124,6 @@ public class VarianceService {
      * Helper method to check if a date lies within a YearMonth.
      */
     private boolean isWithinMonth(LocalDate date, YearMonth month) {
-        return date.getYear() == month.getYear() && date.getMonth() == month.getMonth();
+        return YearMonth.from(date).equals(month);
     }
 }

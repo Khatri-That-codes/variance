@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,5 +68,19 @@ class VarianceServiceTest {
 
         BigDecimal total = varianceService.getBranchMonthlyTotal("branch1", december);
         assertEquals(BigDecimal.valueOf(50.25), total);
+    }
+
+    @Test
+    void serviceCanUpdatePersistedRecordsAndRemoveDeletedCategories() {
+        List<VarianceRecord> persistedRecords = new ArrayList<>();
+        varianceService = new VarianceService(persistedRecords);
+        LocalDate date = LocalDate.of(2026, 12, 1);
+
+        varianceService.setEntry("branch1", "item1", date, new BigDecimal("10.00"));
+        varianceService.setEntry("branch1", "item1", date, new BigDecimal("12.50"));
+        varianceService.removeEntriesForItem("item1");
+
+        assertTrue(persistedRecords.isEmpty());
+        assertEquals(BigDecimal.ZERO, varianceService.getEntry("branch1", "item1", date));
     }
 }
