@@ -1,8 +1,14 @@
 package com.variance.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.File;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /**
  * A service to persist and load application data (JSON) safely.
@@ -10,11 +16,17 @@ import java.io.IOException;
 public class StorageService {
 
     private final ObjectMapper objectMapper;
-    private final File storageFile;
+    private final Path storageFile;
 
     public StorageService(String filePath) {
-        this.objectMapper = new ObjectMapper();
-        this.storageFile = new File(filePath);
+        this(Path.of(filePath));
+    }
+
+    public StorageService(Path storageFile) {
+        this.objectMapper = new ObjectMapper()
+                .registerModule(new JavaTimeModule())
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        this.storageFile = storageFile;
     }
 
     /**
@@ -26,10 +38,10 @@ public class StorageService {
      * @throws IOException on invalid JSON or read error.
      */
     public <T> T loadData(Class<T> clazz) throws IOException {
-        if (!storageFile.exists()) {
+        if (Files.notExists(storageFile)) {
             return null;
         }
-        return objectMapper.readValue(storageFile, clazz);
+        return objectMapper.readValue(storageFile.toFile(), clazz);
     }
 
     /**
@@ -39,10 +51,21 @@ public class StorageService {
      * @throws IOException on write error.
      */
     public void saveData(Object data) throws IOException {
-        File tempFile = new File(storageFile.getAbsolutePath() + ".tmp");
-        objectMapper.writeValue(tempFile, data);
-        if (!tempFile.renameTo(storageFile)) {
-            throw new IOException("Failed to overwrite " + storageFile.getName());
+        Path parent = storageFile.toAbsolutePath().getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Path tempFile = storageFile.resolveSibling(storageFile.getFileName() + ".tmp");
+        try {
+            objectMapper.writeValue(tempFile.toFile(), data);
+            try {
+                Files.move(tempFile, storageFile, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tempFile, storageFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tempFile);
         }
     }
 }
