@@ -69,13 +69,19 @@ public class ChartsView extends BorderPane {
         setCenter(chart);
         setBottom(statusLabel);
 
+        String itemName = "All Items";
         branchSelector.setItems(FXCollections.observableArrayList(appData.getBranches()));
         if (!branchSelector.getItems().isEmpty()) {
             branchSelector.getSelectionModel().selectFirst();
         }
         itemSelector.getItems().add(new ItemChoice(null, "All items"));
-        appData.getItemTypes().forEach(item ->
-                itemSelector.getItems().add(new ItemChoice(item.getId(), item.getName())));
+
+        for (ItemType item : appData.getItemTypes()) {
+            itemSelector.getItems().add(new ItemChoice(item.getId(), item.getName()));
+        //    itemName = item.getName();
+        }
+
+
         itemSelector.getSelectionModel().selectFirst();
 
         chart.setAnimated(false);
@@ -151,6 +157,7 @@ public class ChartsView extends BorderPane {
                     && items.stream().anyMatch(item -> item.getId().equals(record.getItemId()))) {
                 dates.add(record.getDate());
             }
+
         }
 
         List<XYChart.Series<String, Number>> seriesList = new ArrayList<>();
@@ -176,6 +183,13 @@ public class ChartsView extends BorderPane {
         }
         chart.setData(FXCollections.observableArrayList(seriesList));
         chart.setLegendVisible(items.size() > 1 || (choice != null && choice.itemId() != null));
+
+        if( choice == null || choice.itemId() == null) {
+            chart.setTitle("Variance by day at " + branch.getName() + " for all items in " + month );
+        } else {
+            chart.setTitle("Variance by day at " + branch.getName() + " for " + choice.name + " in " + month);
+        }
+
         statusLabel.setText(hasValues ? "" : "No non-zero entries recorded for this selection.");
         Platform.runLater(this::installTooltips);
     }
