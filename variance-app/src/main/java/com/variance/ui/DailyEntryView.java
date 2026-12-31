@@ -17,6 +17,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -45,7 +47,7 @@ public class DailyEntryView extends BorderPane {
     private final ComboBox<Branch> branchSelector = new ComboBox<>();
     private final DatePicker datePicker = new DatePicker();
     private final CheckBox includeWeekends = new CheckBox("Include weekends");
-    private final VBox entryRows = new VBox(10);
+    private final GridPane entryRows = new GridPane();
     private final Label monthLabel = new Label();
     private final Label dailyTotalLabel = new Label("$0.00");
     private final Label monthlyTotalLabel = new Label("$0.00");
@@ -157,7 +159,16 @@ public class DailyEntryView extends BorderPane {
     }
 
     private Node buildEntries(Runnable openManageView) {
-        entryRows.setPadding(new Insets(8, 0, 16, 0));
+        entryRows.setPadding(new Insets(8, 0, 16, 16));
+        entryRows.setHgap(8);
+        entryRows.setVgap(10);
+        ColumnConstraints nameColumn = new ColumnConstraints();
+        nameColumn.setMinWidth(0);
+        nameColumn.setMaxWidth(360);
+        ColumnConstraints amountColumn = new ColumnConstraints();
+        amountColumn.setMinWidth(140);
+        amountColumn.setPrefWidth(140);
+        entryRows.getColumnConstraints().setAll(nameColumn, amountColumn);
         ScrollPane scrollPane = new ScrollPane(entryRows);
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -245,7 +256,10 @@ public class DailyEntryView extends BorderPane {
             return;
         }
 
+        int rowIndex = 0;
         for (ItemType item : activeItems) {
+
+
             TextField amountField = new TextField(
                     varianceService.getEntry(branch.getId(), item.getId(), selectedDate).toPlainString());
             amountField.setPromptText("0.00");
@@ -259,10 +273,11 @@ public class DailyEntryView extends BorderPane {
 
             Label itemName = new Label(item.getName());
             itemName.getStyleClass().add("item-name");
-            HBox row = new HBox(16, itemName, amountField);
-            row.setAlignment(Pos.CENTER_LEFT);
-            HBox.setHgrow(itemName, Priority.ALWAYS);
-            entryRows.getChildren().add(row);
+            itemName.setWrapText(true);
+            itemName.setMaxWidth(Double.MAX_VALUE);
+            entryRows.add(itemName, 0, rowIndex);
+            entryRows.add(amountField, 1, rowIndex);
+            rowIndex++;
             amountFields.put(item.getId(), amountField);
         }
         displayedBranch = branch;
