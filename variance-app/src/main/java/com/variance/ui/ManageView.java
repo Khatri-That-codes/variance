@@ -8,6 +8,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -43,8 +44,15 @@ public class ManageView extends VBox {
         title.getStyleClass().add("page-title");
         Label description = new Label("Configure the branches and item categories used for daily entry.");
         description.getStyleClass().add("secondary-text");
+        Button resetButton = new Button("Reset data");
+        resetButton.setAlignment(Pos.CENTER_RIGHT);
+        resetButton.setOnAction(event -> resetData());
+        HBox footer = new HBox(12, resetButton, statusLabel);
+        footer.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(statusLabel, Priority.ALWAYS);
+        statusLabel.setMaxWidth(Double.MAX_VALUE);
         getChildren().addAll(title, description, buildSection("Branches", true, branchRows),
-                buildSection("Item types", false, itemRows), statusLabel);
+                buildSection("Item types", false, itemRows), footer);
         renderRows();
     }
 
@@ -184,6 +192,25 @@ public class ManageView extends VBox {
         alert.setTitle(title);
         alert.setHeaderText(null);
         return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+    private void resetData() {
+        ButtonType clearEntries = new ButtonType("Clear entries", ButtonBar.ButtonData.OK_DONE);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "This permanently clears all variance entries. Branches and item types will be kept.",
+                clearEntries, ButtonType.CANCEL);
+        alert.setTitle("Reset data");
+        alert.setHeaderText("Clear all variance entries?");
+        if (alert.showAndWait().orElse(ButtonType.CANCEL) != clearEntries) {
+            return;
+        }
+
+        varianceService.clearEntries();
+        if (saveHandler.save()) {
+            showStatus("All variance entries have been cleared.");
+        } else {
+            showStatus("Could not save the reset; entries were cleared for this session.");
+        }
     }
 
     private void persistAndRender() {

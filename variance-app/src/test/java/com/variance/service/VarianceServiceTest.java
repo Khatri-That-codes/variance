@@ -83,4 +83,17 @@ class VarianceServiceTest {
         assertTrue(persistedRecords.isEmpty());
         assertEquals(BigDecimal.ZERO, varianceService.getEntry("branch1", "item1", date));
     }
+
+    @Test
+    void clearEntriesRemovesAllPersistedRecords() {
+        List<VarianceRecord> persistedRecords = new ArrayList<>();
+        varianceService = new VarianceService(persistedRecords);
+        varianceService.setEntry("branch1", "item1", LocalDate.of(2026, 12, 1), BigDecimal.TEN);
+        varianceService.setEntry("branch2", "item2", LocalDate.of(2026, 12, 2), BigDecimal.ONE);
+
+        varianceService.clearEntries();
+
+        assertTrue(persistedRecords.isEmpty());
+        assertTrue(varianceService.getRecords().isEmpty());
+    }
 }

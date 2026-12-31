@@ -51,6 +51,10 @@ public class VarianceService {
         records.removeIf(record -> record.getItemId().equals(itemId));
     }
 
+    public void clearEntries() {
+        records.clear();
+    }
+
     public List<VarianceRecord> getRecords() {
         return List.copyOf(records);
     }
