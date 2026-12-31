@@ -108,7 +108,9 @@ public class HistoryView extends BorderPane {
         TableColumn<LocalDate, String> dateColumn = new TableColumn<>("Date");
         dateColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(cell.getValue().format(DATE_FORMAT)));
-        dateColumn.setPrefWidth(150);
+        dateColumn.setPrefWidth(100);
+        dateColumn.setMaxWidth(100);
+        dateColumn.setMinWidth(80);
         table.getColumns().add(dateColumn);
 
         for (ItemType item : appData.getItemTypes()) {
@@ -116,6 +118,8 @@ public class HistoryView extends BorderPane {
             itemColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatCurrency(
                     varianceService.getEntry(branch.getId(), item.getId(), cell.getValue()))));
             itemColumn.setPrefWidth(115);
+            itemColumn.setMinWidth(70);
+            itemColumn.setMaxWidth(120);
             table.getColumns().add(itemColumn);
         }
 
@@ -131,6 +135,8 @@ public class HistoryView extends BorderPane {
         totalLabel.setText("Monthly total: " + formatCurrency(
                 varianceService.getBranchMonthlyTotal(branch.getId(), month)));
     }
+
+
 
     private String formatCurrency(BigDecimal amount) {
         NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
