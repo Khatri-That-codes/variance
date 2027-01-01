@@ -60,3 +60,6 @@ Compress-Archive -Path .\dist\app-image\Variance `
 ```
 
 Share `Variance-Windows-x64.zip`. The recipient extracts it and runs `Variance\Variance.exe`; the app image includes its own runtime. Build a separate package for each target operating system.
+
+
+### Made with love by Jena <33
